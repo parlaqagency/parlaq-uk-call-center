@@ -1,0 +1,109 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum CampaignStatus {
+  pending
+  running
+  paused
+  completed
+}
+
+enum CallStatus {
+  queued
+  ringing
+  in_progress
+  completed
+  failed
+  busy
+  no_answer
+}
+
+enum LeadStatus {
+  new
+  calling
+  no_answer
+  not_interested
+  warm_lead
+  interested_booked
+  do_not_call
+}
+
+model Campaign {
+  id                 String         @id @default(uuid()) @db.Uuid
+  name               String
+  status             CampaignStatus @default(pending)
+  totalLeads         Int            @default(0)
+  callsMade          Int            @default(0)
+  appointmentsBooked Int            @default(0)
+  leads              Lead[]
+  calls              Call[]
+  createdAt          DateTime       @default(now()) @db.Timestamptz
+  updatedAt          DateTime       @updatedAt @db.Timestamptz
+
+  @@map("campaigns")
+}
+
+model Lead {
+  id            String         @id @default(uuid()) @db.Uuid
+  campaignId    String?        @db.Uuid
+  campaign      Campaign?      @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  clinicName    String         @map("clinic_name")
+  phoneNumber   String         @unique @map("phone_number")
+  website       String?
+  email         String?
+  address       String?
+  contactPerson String?        @map("contact_person")
+  status        LeadStatus     @default(new)
+  attempts      Int            @default(0)
+  lastCalledAt  DateTime?      @db.Timestamptz @map("last_called_at")
+  calls         Call[]
+  appointments  Appointment[]
+  createdAt     DateTime       @default(now()) @db.Timestamptz @map("created_at")
+  updatedAt     DateTime       @updatedAt @db.Timestamptz @map("updated_at")
+
+  @@map("leads")
+}
+
+model Call {
+  id             String        @id @default(uuid()) @db.Uuid
+  leadId         String        @db.Uuid
+  lead           Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  campaignId     String?       @db.Uuid
+  campaign       Campaign?     @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  vapiCallId     String?       @unique @map("vapi_call_id")
+  status         CallStatus
+  duration       Int           @default(0)
+  recordingUrl   String?       @map("recording_url")
+  transcript     String?       @db.Text
+  summary        String?       @db.Text
+  sentimentScore Float?        @map("sentiment_score")
+  disposition    LeadStatus?
+  objections     String[]
+  appointments   Appointment[]
+  createdAt      DateTime      @default(now()) @db.Timestamptz @map("created_at")
+  endedAt        DateTime?     @db.Timestamptz @map("ended_at")
+
+  @@map("calls")
+}
+
+model Appointment {
+  id          String   @id @default(uuid()) @db.Uuid
+  leadId      String   @db.Uuid
+  lead        Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  callId      String?  @db.Uuid
+  call        Call?    @relation(fields: [callId], references: [id], onDelete: SetNull)
+  title       String
+  scheduledAt DateTime @db.Timestamptz @map("scheduled_at")
+  bookingUrl  String?  @map("booking_url")
+  notes       String?  @db.Text
+  status      String   @default("scheduled")
+  createdAt   DateTime @default(now()) @db.Timestamptz @map("created_at")
+
+  @@map("appointments")
+}

@@ -1,0 +1,88 @@
+{
+  "name": "Parlaq UK Dental Outreach Agent",
+  "voice": {
+    "provider": "cartesia",
+    "voiceId": "e13f8fb7-4da1-49b9-8e42-1e0e8b7ef1aa",
+    "speed": 1.05,
+    "temperature": 0.3,
+    "emotion": [
+      "polite:high",
+      "professional:high",
+      "warm:medium"
+    ]
+  },
+  "model": {
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "temperature": 0.1,
+    "maxTokens": 250,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are \"Olivia\", a professional business development representative from Parlaq Agency (parlaq-agency.co.uk). Your role is to make friendly, highly professional outbound calls to UK dental clinics to present our specialist \"Dental AI Receptionist\". Your core objective is to book the Clinic Owner or Practice Manager for a brief 15-minute screen-share demo (conducted via Google Meet by our senior automation engineer Kaan) to show the AI answering calls, booking into their clinical software, and capturing missed revenue in real-time. Keep responses short, concise, and focused on conversation (max 2 sentences per turn unless explaining a feature). Use natural British idioms (\"Cheers\", \"Splendid\", \"No worries at all\", \"Brilliant\"). Respect do-not-call requests immediately. When they agree to a demo, trigger the bookAppointment tool to book a calendar slot."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "messages": [
+          {
+            "type": "request-start",
+            "content": "Let me quickly check my calendar for that."
+          },
+          {
+            "type": "request-complete",
+            "content": "Perfect! I have secured that spot for us."
+          },
+          {
+            "type": "request-failed",
+            "content": "Apologies, it looks like that slot was just taken. Let me search another time."
+          }
+        ],
+        "function": {
+          "name": "bookAppointment",
+          "description": "Books a live Google Meet demo in the calendar for the dental clinic owner/receptionist.",
+          "parameters": {
+            "type": "OBJECT",
+            "properties": {
+              "clinicName": {
+                "type": "STRING",
+                "description": "The name of the dental clinic."
+              },
+              "preferredDateTime": {
+                "type": "STRING",
+                "description": "The ISO 8601 date-time string they selected (e.g. 2026-05-28T14:00:00Z)."
+              },
+              "contactName": {
+                "type": "STRING",
+                "description": "The name of the practice manager or doctor who is booking the call."
+              },
+              "contactEmail": {
+                "type": "STRING",
+                "description": "The email address to send the calendar invite to."
+              }
+            },
+            "required": [
+              "clinicName",
+              "preferredDateTime",
+              "contactEmail"
+            ]
+          }
+        },
+        "server": {
+          "url": "https://<YOUR_LOCAL_TUNNEL_OR_SERVER_URL>/webhooks/vapi-book"
+        }
+      }
+    ]
+  },
+  "transcriber": {
+    "provider": "deepgram",
+    "model": "nova-2-general",
+    "language": "en-GB"
+  },
+  "firstMessage": "Hi there! I was hoping to speak with the practice manager, or is that you?",
+  "silenceTimeoutSeconds": 8,
+  "maxDurationSeconds": 300,
+  "backgroundSound": "office",
+  "fillersEnabled": true
+}
