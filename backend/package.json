@@ -17,11 +17,11 @@
     "axios": "^1.7.2",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
-    "openai": "^4.47.1"
+    "openai": "^4.47.1",
+    "prisma": "^5.14.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.2",
-    "prisma": "^5.14.0"
+    "nodemon": "^3.1.2"
   },
   "keywords": [
     "vapi",
