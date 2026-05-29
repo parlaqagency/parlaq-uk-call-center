@@ -44,9 +44,9 @@ async function analyzeCallTranscript(transcript) {
   // 1. Google Gemini 1.5 Flash (FREE ENGINE)
   if (engine === 'gemini' && genAI) {
     try {
-      console.log('Analyzing transcript using Gemini 1.5 Flash (Free)...');
+      console.log('Analyzing transcript using Gemini 2.5 Flash (Free)...');
       const model = genAI.getGenerativeModel({
-        model: 'gemini-1.5-flash',
+        model: 'gemini-2.5-flash',
         generationConfig: { responseMimeType: 'application/json' }
       });
 

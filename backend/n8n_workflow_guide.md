@@ -75,7 +75,7 @@ Aşağıdaki JSON kodu, Birleşik Krallık AI arama sistemimizin tüm akışın�
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={{ $env.GEMINI_API_KEY }}",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={{ $env.GEMINI_API_KEY }}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"System Instructions: Analyze B2B outbound cold call logs. Classify user sentiment and extract variables. Return a JSON object with:\\n{\\n  \\\"lead_status\\\": \\\"not_interested\\\" | \\\"warm_lead\\\" | \\\"interested_booked\\\" | \\\"do_not_call\\\",\\n  \\\"objections_raised\\\": [\\\"cost\\\", \\\"trust\\\", \\\"integration\\\", \\\"not_interested_in_growth\\\", \\\"busy_now\\\", \\\"other\\\"],\\n  \\\"summary\\\": \\\"Max 2 sentence summary\\\",\\n  \\\"sentiment_score\\\": Float (-1.0 to 1.0)\\n}\\n\\nCall Transcript:\\n{{ $json.body.message.analysis.transcript.replace(/\\n/g, ' ') }}\"\n    }]\n  }],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\"\n  }\n}",
